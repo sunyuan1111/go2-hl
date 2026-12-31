@@ -47,3 +47,5 @@ button,select{font:inherit;border:none;cursor:pointer;border-radius:7px;backgrou
  #fieldControls{justify-content:space-between}
  #fieldControls #clock{margin-left:0}
 }
+
+#ghLink{color:var(--sub);text-decoration:none;font-size:13px}#ghLink:hover{color:var(--ink)}
