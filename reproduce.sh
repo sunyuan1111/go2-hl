@@ -10,7 +10,7 @@ src=$(git rev-parse --show-toplevel)
 rev=$(git rev-parse HEAD)
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
-git clone -q --local --no-checkout "$src" "$tmp/repo"
+git clone -q --no-hardlinks --no-checkout "$src" "$tmp/repo"
 cd "$tmp/repo"
 git checkout --quiet --detach "$rev"
 echo "Checking committed revision $rev ($mode)"
