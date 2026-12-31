@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Go2 · 步态实验室</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><b class="brand"><i></i><strong>GO2</strong> 步态实验室</b><span>MuJoCo WASM　/　无神经网络控制</span><a id="arenaLink" href="./?avoid">避障试走</a><a href="./?terrain" id="mode">复杂地形 →</a><a href="https://github.com/sunyuan1111/go2-hl" target="_blank" rel="noopener">GitHub ↗</a><small>●　纯前端仿真</small></header>
+<main>
+<section class="left">
+<nav id="tabs"><button id="custom">＋ 自选扰动</button></nav>
+<form id="trial" hidden>
+<label>控制器<select name="policy"><option value="reflex">最终版</option><option value="flat">平地版</option><option value="robust">常规版</option><option value="ablated">关闭侧倾反应</option></select></label>
+<label>推力 N<input type="number" name="force" value="160" min="0" max="300" required></label>
+<label>方向<select name="angle"><option value="90">向左</option><option value="-90">向右</option><option value="0">向前</option><option value="180">向后</option></select></label>
+<label>时刻 s<input type="number" name="time" value="3" min="1" max="6.3" step=".01" required></label>
+<label>摩擦系数<input type="number" name="mu" value="0.65" min=".1" max="1.5" step=".01" required></label>
+<label>延迟 ms<input type="number" name="delay" value="6" min="0" max="40" step="2" required></label>
+<button id="run">运行仿真</button><span id="err"></span></form>
+<div id="stage">
+<div id="loading">正在载入 Go2 …</div>
+<div class="tag"><b id="name"></b><span id="env"></span></div>
+<div id="impact"></div><button id="home">⟳　重置视角</button>
+<div id="read"><div>前进距离<b id="x"></b></div><div>横向偏移<b id="y"></b></div><div>机身倾角<b id="tilt"></b></div></div>
+</div>
+<div class="player">
+<div class="legend">机身倾角 <small id="top"></small><span id="event"></span></div>
+<div class="track"><canvas id="chart"></canvas><input type="range" id="seek" min="0" max="374" step="1" value="0" aria-label="时间"></div>
+<div class="controls"><button id="play" aria-label="播放或暂停">Ⅱ</button><button id="reset" title="从头播放">↺</button><span id="clock"></span><label><input type="checkbox" id="follow" checked> 跟随</label>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+</div>
+</section>
+<aside id="avoidInfo" hidden>
+<div class="label">GO2　 /　 SIMULATION ONLY</div>
+<h2>激光避障试走</h2>
+<p>每个场景 40 次独立仿真。通过要求按任务绕行或停稳，并且全程无碰撞。点击行切换场景。</p>
+<div class="columns"><span>场景</span><span>通过</span><span>碰撞</span></div>
+<div id="avoidStats"></div>
+<div class="rule"></div>
+<b>本次运行</b><p id="outcome">等待启动</p>
+<details><summary>感知与测试限制</summary><p>青点为模拟雷达在水平面上的投影，使用理想姿态补偿和简化地面滤波。没有接入真机。交错障碍容易误停，细电线可能漏检。停止会按当前仿真时刻重算减速过程，不能用作真机急停。</p></details>
+</aside>
+<aside id="terrainInfo" hidden>
+<div class="label">AUTORESEARCH　 /　 02</div>
+<h2>地形泛化测试</h2>
+<p>同一场景切换不同控制器，比较冻结后的表现。每类 60 次，表内为通过次数。</p>
+<div id="result"></div>
+<div class="columns"><span>地形</span><span>原版</span><span>地形版</span></div>
+<div id="comparison"></div>
+<div class="rule"></div>
+<b>当前试验</b><p id="caseInfo"></p>
+<details><summary>条件与代价</summary><p>控制器看不到地形。每次 7.5 秒，前进至少 2 米，四脚均越过路段末端并停稳。倾角 ≤ 35°，偏航 ≤ 30°，横偏 ≤ 45 厘米，机身离地 ≥ 17 厘米。地形版的平地绝对机械功中位数为 294 J/m，原版为 119 J/m。</p></details>
+</aside>
+<aside id="original"><div class="label">AUTORESEARCH　 /　 01</div>
+<h2>扰动测试</h2><p>冻结同一版控制器后，每组独立抽取 200 个场景。每次推力持续 0.1 秒。</p>
+<div id="summary"></div>
+<div class="rule"></div><b>强侧推下的通过率</b>
+<div id="table"></div>
+<div class="rule"></div><b>通过条件</b><p>前进 ≥ 2 米，横向偏移 ≤ 45 厘米，倾角 ≤ 35°，偏航 ≤ 30°。保持规定高度并停稳。</p>
+<details><summary>查看实验设置</summary><p id="details"></p></details>
+</aside>
+</main>
+<footer><span>拖动旋转视角　·　滚轮缩放　·　空格暂停</span><span id="hash"></span></footer>
+<script type="module" src="app.js"></script>
+</body></html>
