@@ -26,7 +26,7 @@ int main(int argc,char**argv){
   Policy policy{};auto &p=policy.p;
   double friction=1, fx=0,fy=0,pushT=3,r=0,pitch=0;
   int delay=0;
-  in>>p.hz>>p.duty>>p.height>>p.lift>>p.reach>>p.trim>>p.kp>>p.kd>>p.spread>>p.turn>>p.rollgain>>p.phaseShift;
+  in>>p.hz>>p.duty>>p.height>>p.lift>>p.reach>>p.trim>>p.kp>>p.kd>>p.spread>>p.turn>>p.rollgain>>p.phaseShift>>p.catchGain>>p.widen>>p.crouch;
   in>>friction>>fx>>fy>>pushT>>delay>>r>>pitch;
   if(delay<0 || delay>49)return 4;
   for(int i=0;i<m->ngeom;i++)m->geom_friction[3*i]=m->geom_bodyid[i]==0?friction:std::min(.6,friction);

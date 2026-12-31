@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 BASE=[2.3,.56,.285,.068,.083,-.018,65,2.2,.04,.13,.07,0]
 BOUNDS=[(1.45,3.1),(.42,.73),(.245,.323),(.025,.118),(.045,.138),(-.055,.035),(40,128),(1.,4.),(-.01,.16),(.03,.32),(-.06,.25),(-.12,.12)]
-NAMES='hz duty height lift reach trim kp kd spread turn rollgain phaseShift'.split()
+NAMES='hz duty height lift reach trim kp kd spread turn rollgain phaseShift catchGain widen crouch'.split()
 FLAT=[1,0,0,3,0,0,0]
 def cases(seed,n):
     r=random.Random(seed)
@@ -14,7 +14,7 @@ def cases(seed,n):
         rows.append([r.uniform(.4,1.15),force*math.cos(a),force*math.sin(a),r.uniform(2,5.6),r.randrange(7),r.uniform(-.06,.06),r.uniform(-.06,.06)])
     return rows
 def line(p,e):
-    return ' '.join(map(str,p+e))+'\n'
+    return ' '.join(map(str,p+[0.]*(len(NAMES)-len(p))+e))+'\n'
 local=threading.local()
 def trial(args):
     p,e=args
@@ -61,6 +61,14 @@ def search(name,seed,rounds,num,es,start):
             f.write(json.dumps(dict(g=g,env=es,pop=pop,results=rows,rank=rank))+'\n');f.flush()
             print(name,g,round(fitness(top),3),sum(map(ok,top)),[round(x,3) for x in top[0]],best,flush=True)
             save('out/'+name+'.json',best)
+def stress(seed,n):
+    r=random.Random(seed)
+    return [[r.uniform(.45,1.1),r.uniform(-30,30),r.choice((-1,1))*r.uniform(110,185),
+             r.uniform(2,5.45),r.randrange(7),r.uniform(-.06,.06),r.uniform(-.06,.06)] for _ in range(n)]
 if __name__=='__main__':
     if sys.argv[1]=='flat':search('flat',123,12,64,[FLAT],BASE)
-    else:search('robust',424,12,38,cases(41,10),json.load(open('out/flat.json')))
+    elif sys.argv[1]=='robust':search('robust',424,12,38,cases(41,10),json.load(open('out/flat.json')))
+
+    elif sys.argv[1]=='reflex':
+        BOUNDS.extend([(0.,1.8),(-.02,.32),(-.015,.074)])
+        search('reflex',587,14,36,cases(41,3)+stress(93,10),json.load(open('configs/flat.json'))+[.8,.15,.025])
