@@ -1,0 +1,93 @@
+[
+  {
+    "file": "real_avoid_live_20261231_181850.jsonl",
+    "sha256": "975b75b5d9ea1afc6c4cee2c062f5c1d2cec01d725580440a06448b658f2a2d2",
+    "rows": 1190,
+    "walk_samples": 359,
+    "walk_span_s": 3.58,
+    "roll_abs_max_deg": 3.037,
+    "pitch_abs_max_deg": 3.375,
+    "yaw_delta_deg": -23.514,
+    "diagonal_rms_mm_by_hz": {
+      "3.1": 0.0198,
+      "2.3": 61.7584
+    },
+    "first_blocked": {
+      "t": 7.4583,
+      "nearest": 0.52,
+      "drive": 0.958
+    }
+  },
+  {
+    "file": "real_avoid_live_20261231_182248.jsonl",
+    "sha256": "b36ca0a373dea17a246a0f3077a315c1c49f009e071ecb314a200001ae3e9aa5",
+    "rows": 1583,
+    "walk_samples": 391,
+    "walk_span_s": 3.9,
+    "roll_abs_max_deg": 4.114,
+    "pitch_abs_max_deg": 3.386,
+    "yaw_delta_deg": -21.641,
+    "diagonal_rms_mm_by_hz": {
+      "3.1": 0.0448,
+      "2.3": 59.6348
+    },
+    "first_blocked": {
+      "t": 9.5887,
+      "nearest": 0.433,
+      "drive": 0.93
+    }
+  },
+  {
+    "file": "real_avoid_live_20261231_182509.jsonl",
+    "sha256": "2cf189f975914023dcc21cdb22fb0ddd589d0f56bcc93ba495f7458c604b7a1f",
+    "rows": 1741,
+    "walk_samples": 549,
+    "walk_span_s": 5.4795,
+    "roll_abs_max_deg": 4.131,
+    "pitch_abs_max_deg": 3.89,
+    "yaw_delta_deg": 5.672,
+    "diagonal_rms_mm_by_hz": {
+      "3.1": 0.0264,
+      "2.3": 59.1969
+    },
+    "first_blocked": {
+      "t": 11.1584,
+      "nearest": 0.424,
+      "drive": 0.986
+    }
+  },
+  {
+    "file": "real_v0_live_20261231_172244.jsonl",
+    "sha256": "5dae0ca06cd54c0a03888983d1610e2974089d0976d4f50951de3b62606fc916",
+    "rows": 900,
+    "walk_samples": 100,
+    "walk_span_s": 0.99,
+    "roll_abs_max_deg": 4.882,
+    "pitch_abs_max_deg": 3.495,
+    "yaw_delta_deg": 2.074,
+    "diagonal_rms_mm_by_hz": {
+      "3.1": 0.0145,
+      "2.3": 59.5588
+    }
+  },
+  {
+    "file": "real_v0_live_20261231_174837.jsonl",
+    "sha256": "c625a9a3bfe640495bd420c18c0dea60305565c083ed23aa8fb03849d4250ef9",
+    "rows": 1648,
+    "walk_samples": 0
+  },
+  {
+    "file": "real_v0_live_20261231_180012.jsonl",
+    "sha256": "fe2a44d629a964b5ce38d619d847b1def5b4d77114db3ac2c98cdd6700ed5b26",
+    "rows": 1300,
+    "walk_samples": 500,
+    "walk_span_s": 4.99,
+    "roll_abs_max_deg": 3.925,
+    "pitch_abs_max_deg": 3.019,
+    "yaw_delta_deg": 1.65,
+    "diagonal_rms_mm_by_hz": {
+      "3.1": 0.0176,
+      "2.3": 60.7867
+    }
+  }
+]
