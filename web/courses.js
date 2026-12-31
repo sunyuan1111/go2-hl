@@ -93,7 +93,7 @@ export function drawSurface(group,spans){
   for(let y=-4;y<=4;y+=.25)box(len,.0018,.001,0x43596d,x,y,z+.001,angle)
   for(let r=Math.ceil(a*4)/4;r<b;r+=.25)
    box(.002,8,.001,0x43596d,r,0,h+(r-a)*Math.tan(angle)+.001,angle)
-  if(i)box(.012,8,.002,0xaccb72,a+.006*C,0,h+.006*S+.002,angle)
+  if(i && (i<spans.length-1 || spans[i-1][2]!==h))box(.012,8,.002,0xaccb72,a+.006*C,0,h+.006*S+.002,angle)
   for(const y of [-.6,.6])box(len,.008,.002,0x7e9baa,x,y,z+.002,angle)
  })
 }

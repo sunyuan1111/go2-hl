@@ -86,7 +86,8 @@ async function main(){
  function home(){
   const scale=Math.max(1,1.33/camera.aspect)*(complex?1.23:1)
   orbit.target.copy(center)
-  camera.position.set(.72,-1.42,.59).multiplyScalar(scale).add(center);orbit.update()
+  const uphill=clip?.spans?.at(-1)[3]>0
+  camera.position.set(uphill?-.77:.72,-1.42,complex ? .49:.59).multiplyScalar(scale).add(center);orbit.update()
  }
  function chart(i){
   let c=$('chart'),w=c.width=c.clientWidth*2,h=c.height=96,ctx=c.getContext('2d')
