@@ -10,14 +10,15 @@ struct Command { double q[12]; };
 struct Policy {
     Params p;
     double yaw0=0, alert=0;
-    Command step(double t,const double *quat,const double *gyro) {
+    Command step(double t,const double *quat,const double *gyro,
+                 double drive=-1,double heading=0) {
         double w=quat[0], x=quat[1], y=quat[2], z=quat[3];
         double yaw=atan2(2*(w*z+x*y),1-2*(y*y+z*z));
         if(t==0) yaw0=yaw;
-        double yawError=remainder(yaw-yaw0,2*M_PI);
+        double yawError=remainder(yaw-yaw0-heading,2*M_PI);
         double roll=atan2(2*(w*x+y*z),1-2*(x*x+y*y));
         // Five seconds at full amplitude, with a quarter-second ramp at both ends.
-        double amp=clamp(std::min((t-1)*4,(6.5-t)*4),0.,1.);
+        double amp=drive>=0?clamp(drive,0.,1.):clamp(std::min((t-1)*4,(6.5-t)*4),0.,1.);
         // Predict lateral loss of balance. Decay slowly so the following
         // support pair is still braced after the impulse has ended.
         double lean=roll+.085*gyro[0];
