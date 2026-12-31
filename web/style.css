@@ -39,3 +39,11 @@ button,select{font:inherit;border:none;cursor:pointer;border-radius:7px;backgrou
 #fieldControls #clock{margin-left:auto}
 #fieldControls i{color:#70e6ec;font-style:normal}
 @media(max-width:670px){#arenaLink,#mode{font-size:12px}header{gap:6px}.brand{font-size:14px;gap:5px}.brand strong{font-size:19px}.brand i{display:none}#go,#halt{font-size:13px;padding:7px 12px}#fieldControls{gap:8px;font-size:11px}#fieldControls #clock{margin:0}}
+#avoidStats button:disabled{opacity:.85}
+@media(max-width:600px){
+ #tabs:has(#halt){display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+ #tabs:has(#halt) select{width:100%;min-width:0}
+ #tabs #go{width:100%;grid-column:1/3}
+ #fieldControls{justify-content:space-between}
+ #fieldControls #clock{margin-left:0}
+}

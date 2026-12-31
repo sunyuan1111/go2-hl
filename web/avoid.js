@@ -1,7 +1,7 @@
 import * as T from './three.js'
 const $=id=>document.getElementById(id)
 const labels={clear:'空旷直行',box:'单个箱子',pole:'细杆',low:'矮箱',wall:'封路墙',gap:'宽门',clutter:'并排障碍',loss:'雷达断流',manual:'定时停止',cable:'线槽 22 mm',slalom:'两排交错',wire:'电线 8 mm'}
-const states=['准备','直行','向左绕行','向右绕行','前方受阻 · 停止','雷达断流 · 停止','指令停止','到时停止']
+const states=['准备','直行','向左绕行','向右绕行','前方受阻 · 停止','断流停车','指令停止','到时停止']
 export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
  const stats=await (await fetch('/avoid-list')).json()
  const kinds=Object.keys(stats)
@@ -21,7 +21,7 @@ export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
  const group=new T.Group();scene.add(group)
  const buf=new T.BufferGeometry(),pts=new Float32Array(107*3)
  buf.setAttribute('position',new T.BufferAttribute(pts,3))
- const dots=new T.Points(buf,new T.PointsMaterial({color:0x4bf3ff,size:.028,depthTest:false}))
+ const dots=new T.Points(buf,new T.PointsMaterial({color:0x4bf3ff,size:.045,depthTest:false}))
  dots.frustumCulled=false;dots.renderOrder=10;scene.add(dots)
  const trail=new T.BufferGeometry(),path=new Float32Array(550*3)
  trail.setAttribute('position',new T.BufferAttribute(path,3))
