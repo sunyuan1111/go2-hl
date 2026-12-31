@@ -8,7 +8,7 @@ from research import line, ok, save, FLAT
 
 def surface(kind,value,start=.56,width=.30):
     """Top edges (x0,x1,z0,z1), including lead-in and landing."""
-    if kind=='flat':return [[-6,10,0.,0.]]
+    if kind in ('flat','flatPush'):return [[-6,10,0.,0.]]
     spans=[[-6,start,0.,0.]]
     x,z=start,0
     def segment(length,rise=0,jump=0):
@@ -21,7 +21,7 @@ def surface(kind,value,start=.56,width=.30):
         segment(1.,math.tan(math.radians(value))*(1 if kind=='up' else -1))
     elif kind in ('stairs','drop'):
         for _ in range(3):segment(width,jump=h*(1 if kind=='stairs' else -1))
-    elif kind=='mixed':
+    elif kind in ('mixed','mixPush'):
         segment(.42,math.tan(math.radians(9))*.42)
         segment(width,jump=h)
         segment(width,jump=-.6*h)
@@ -62,6 +62,15 @@ def suite(split):
             if kind in ('stairs','drop','mixed'):value=[3,5,7,9][i%4] if dev else r.uniform(3,9)
             env=[r.uniform(.58,1.1),0,0,3,r.randrange(7),r.uniform(-.04,.04),r.uniform(-.04,.04)]
             rows.append(setup(kind,value,env,r.uniform(.46,.65),r.uniform(.24,.32)))
+    if not dev:
+        # No terrain pushes were used to discover the controller.
+        from research import stress
+        for e in stress(49835,60):
+            rows.append(setup('flatPush',0,e))
+        for i in range(60):
+            e=[r.uniform(.58,1.1),0,r.choice([-1,1])*r.uniform(55,120),
+               r.uniform(1.8,3.0),r.randrange(7),r.uniform(-.04,.04),r.uniform(-.04,.04)]
+            rows.append(setup('mixPush',r.uniform(3,9),e,r.uniform(.46,.65),r.uniform(.24,.32)))
     return rows
 
 def trial(course,versions,log='-'):

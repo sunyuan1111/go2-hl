@@ -10,7 +10,7 @@ enum Rule {
 struct Reflexes {
     double snag=0;
     Command act(int mask, const Params& p,double t,double amp,Command cmd,double pitch,
-                const double* gyro,const double* q,double *prev){
+                const double* gyro,const double* q,double *prev,bool oldLift=false){
         double descent=clamp(pitch*6.,0.,1.);
         double climb=clamp(-pitch*6.,0.,1.);
         double block=0;
@@ -40,7 +40,7 @@ struct Reflexes {
             if(mask&Downhill)dx+=amp*descent*(.036-.025*stride);
             if(mask&ForwardPlant)dx+=amp*.038;
             if(mask&ShortenRear)h+=amp*.024*descent*(front?1:-1);
-            double active=1;
+            double active=oldLift?0:1;
             if(mask&SplitLegs)active*=1-.85*descent;
             if(mask&ToeMemory)active*=clamp(snag+climb,0.,1.);
             double rise=(mask&LateSet)?.51:.42;

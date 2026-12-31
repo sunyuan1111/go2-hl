@@ -1,6 +1,7 @@
 #pragma once
 #include "policy.hpp"
 #include "reflexes.hpp"
+#include "selected.hpp"
 
 // The controller never receives a course index, a world pose or contact truth.
 struct TerrainPolicy : Policy {
@@ -18,6 +19,10 @@ struct TerrainPolicy : Policy {
         filteredPitch+=.045*(pitch-filteredPitch);
         double ahead=filteredPitch+.07*gyro[1];
         double amp=clamp(std::min((t-1)*4,(6.5-t)*4),0.,1.);
+        // v4 keeps the old lift pattern for a matched clearance ablation.
+        // v5 compiles the selected code paths with a constant mask.
+        if(version==4 || version==5)
+            return reflexes.act(selectedVersion-100,p,t,amp,out,filteredPitch,gyro,q,previous,version==4);
         if(version>=100)return reflexes.act(version-100,p,t,amp,out,filteredPitch,gyro,q,previous);
         for(int leg=0;leg<4;leg++){
             int j=3*leg;
