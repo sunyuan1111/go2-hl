@@ -60,4 +60,6 @@ For the five walking logs, the 3.1 Hz trajectory gives **0.0145–0.0448 mm RMS*
 
 ### Evidence limits
 
+The two published videos were edited after the trials. Identifying markings on the robot body were painted out frame by frame and the video was re-encoded to H.264. The fill can also smudge nearby parts of the body and front leg. Frame count, playback speed and audio are unchanged. The media hashes in `SHA256SUMS` refer to these edited files.
+
 The first public snapshot [d1d32cc](https://github.com/sunyuan1111/go2-hl/commit/d1d32cc56c7d934b0a4ac9a13ed1be150aea4ec7) was published after the trials. Hashes above are retrospective. The logs do not embed the running binary hash, exact invocation, service state, remote inputs, synchronized video ID, raw gyro stream or point clouds. They cannot establish a unique link between the filmed run and the executable. The two earlier avoidance implementations were not preserved. A future recording can bind these by capturing a common run ID, commit, dirty status, executable and configuration hashes, start command, stock service state, inputs and continuous video before motion.
