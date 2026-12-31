@@ -1,0 +1,24 @@
+normal base pass 60 short 0 over45cm 0 unstable_end 0
+x min/median/p95/max [15.5178, 15.8575, 16.2451, 16.2944]
+max_lat min/median/p95/max [0.0169, 0.0275, 0.0513, 0.0793]
+max_tilt min/median/p95/max [3.119, 3.9224, 4.3758, 4.3936]
+yaw min/median/p95/max [3.8805, 5.0394, 6.7238, 6.7636]
+median J/m 115.59062277914056
+normal terrain pass 60 short 0 over45cm 0 unstable_end 0
+x min/median/p95/max [21.6763, 21.9688, 22.1349, 22.1719]
+max_lat min/median/p95/max [0.0226, 0.0503, 0.1067, 0.122]
+max_tilt min/median/p95/max [5.935, 6.5497, 7.243, 7.3661]
+yaw min/median/p95/max [5.5597, 6.7442, 8.3015, 8.3456]
+median J/m 286.5501258490067
+push base pass 60 short 0 over45cm 0 unstable_end 0
+x min/median/p95/max [15.4043, 15.915, 16.3614, 16.8789]
+max_lat min/median/p95/max [0.0294, 0.0792, 0.1574, 0.2081]
+max_tilt min/median/p95/max [4.7372, 10.2709, 14.8144, 18.1424]
+yaw min/median/p95/max [4.339, 5.7156, 8.254, 12.3321]
+median J/m 114.9038826210572
+push terrain pass 60 short 0 over45cm 0 unstable_end 0
+x min/median/p95/max [21.5243, 21.8761, 22.2674, 22.889]
+max_lat min/median/p95/max [0.0576, 0.1412, 0.2446, 0.2947]
+max_tilt min/median/p95/max [7.7936, 15.583, 22.6024, 24.6302]
+yaw min/median/p95/max [6.2602, 8.8843, 13.6946, 15.4313]
+median J/m 287.58678624037043

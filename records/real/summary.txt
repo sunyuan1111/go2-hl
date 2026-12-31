@@ -1,0 +1,6 @@
+real_avoid_live_20261231_181850.jsonl: total=11.90s walk=3.58s end=Blocked max_roll=3.0deg max_pitch=3.4deg max_temp=38C
+real_avoid_live_20261231_182248.jsonl: total=15.83s walk=3.90s end=Blocked max_roll=4.1deg max_pitch=3.4deg max_temp=38C
+real_avoid_live_20261231_182509.jsonl: total=17.41s walk=5.48s end=Blocked max_roll=4.1deg max_pitch=3.9deg max_temp=38C
+real_v0_live_20261231_172244.jsonl: total=9.00s walk=0.99s end=DONE max_roll=4.9deg max_pitch=3.5deg max_temp=51C
+real_v0_live_20261231_174837.jsonl: total=16.48s walk=0.00s end=STAND_ONLY max_roll=0.0deg max_pitch=0.0deg max_temp=43C
+real_v0_live_20261231_180012.jsonl: total=13.00s walk=4.99s end=DONE max_roll=3.9deg max_pitch=3.0deg max_temp=41C
