@@ -9,16 +9,13 @@ async function load(path,json=false){
  if(!res.ok)throw Error(path)
  return json?res.json():res.arrayBuffer()
 }
-const labels={custom:'自选扰动',walk:'平地行走',push:'侧推恢复',fall:'旧版摔倒',random:'随机扰动',first:'初始步态',miss:'极限摔倒'}
+const labels={custom:'自选扰动',walk:'平地行走',push:'侧推恢复',random:'随机扰动'}
 const pct=o=>(100*o.success/o.n).toFixed(1).replace('.0','')+'%'
 async function main(){
  const [meta,raw]=await Promise.all([load('index.json',true),load('model.bin')])
  for(const [key,label] of [['random','常规扰动'],['strong','强侧推']]){
   const d=meta.tests[key].reflex
   $('summary').innerHTML+='<div class="stat">'+label+'<small>'+d.success+' / '+d.n+'</small><strong>'+pct(d)+'</strong></div><div class="bar"><i style="width:'+pct(d)+'"></i></div>'
- }
- for(const [key,label] of [['flat','平地搜索版'],['robust','常规扰动搜索版'],['ablated','最终版关闭侧倾反应'],['reflex','最终版']]){
-  $('table').innerHTML+='<div class="row">'+label+'<em>'+pct(meta.tests.strong[key])+'</em></div>'
  }
  $('summary').innerHTML+='<div class="stat">超范围侧推<small>'+meta.limits.success+' / '+meta.limits.n+'</small><strong>'+pct(meta.limits)+'</strong></div><div class="bar"><i style="background:#ffae69;width:'+pct(meta.limits)+'"></i></div>'
  $('hash').textContent='MUJOCO WASM  /  '+meta.git.slice(0,8)
@@ -131,7 +128,7 @@ async function main(){
   const btn=$('run'),form=new FormData(e.target)
   btn.disabled=true;btn.textContent='计算中…';$('err').textContent=''
   try{
-   const policy=String(form.get('policy'))
+   const policy='reflex'
    const force=Math.max(0,Math.min(300,Number(form.get('force'))))
    const direction=Number(form.get('angle'))*Math.PI/180
    const time=Math.max(1,Math.min(6.3,Number(form.get('time'))))
@@ -142,7 +139,7 @@ async function main(){
    },st=>{btn.textContent=st==='loading_wasm'?'首次载入物理引擎…':'计算中…'})
    meta.clips.custom=m
    lines.custom=new Float32Array(buffer)
-   labels.custom='自选扰动 · '+e.target.elements.policy.selectedOptions[0].textContent
+   labels.custom='自选扰动'
    await select('custom')
   }catch(e){$('err').textContent='仿真运行失败，请重试';console.error(e)}
   finally{btn.disabled=false;btn.textContent='运行仿真'}

@@ -13,27 +13,22 @@ export async function courses(meta,frames,labels,select){
  const doc=await (await fetch('./data/courses.json')).json()
  $('hash').textContent='MUJOCO WASM  /  '+doc.commit.slice(0,8)
  $('mode').textContent='平地抗扰 →';$('mode').href='./'
- $('tabs').innerHTML='<select aria-label="地形" id="terrain"></select><select aria-label="编号" id="index"></select><button id="failure">找失败</button><div id="variants"></div>'
+ $('tabs').innerHTML='<select aria-label="地形" id="terrain"></select><select aria-label="编号" id="index"></select><button id="failure">找失败</button>'
  const terrain=$('terrain'),index=$('index')
- let version=5,ticket=0
+ const version=5
+ let ticket=0
  for(const [k,t] of Object.entries(kinds))terrain.add(new Option(t,k))
  const param=new URLSearchParams(location.search)
  const initial=Number(param.get('i')??-1)
  if(doc.cases[initial])terrain.value=doc.cases[initial].kind
- if(Object.hasOwn(versions,param.get('v')))version=Number(param.get('v'))
- for(const [v,t] of Object.entries(versions)){
-  const b=document.createElement('button');b.textContent=t;b.dataset.v=v
-  b.onclick=()=>{version=+v;display()}
-  $('variants').append(b)
- }
  const total=v=>Object.values(doc.stats).reduce((n,m)=>n+m[v].passed,0)
  $('original').hidden=true
  $('terrainInfo').hidden=false
- $('result').textContent=total(0)+' → '+total(5)+' / '+doc.cases.length
+ $('result').textContent=total(5)+' / '+doc.cases.length
  for(const k in kinds){
   const r=doc.stats[k],btn=document.createElement('button')
   btn.dataset.k=k
-  btn.innerHTML='<span>'+kinds[k]+'</span><span>'+r[0].passed+'</span><strong>'+r[5].passed+'</strong>'
+  btn.innerHTML='<span>'+kinds[k]+'</span><span></span><strong>'+r[5].passed+'/60</strong>'
   btn.onclick=()=>{terrain.value=k;populate()}
   $('comparison').append(btn)
  }
@@ -49,7 +44,6 @@ export async function courses(meta,frames,labels,select){
   const id=Number(index.value),c=doc.cases[id],v=version
   const serial=++ticket
   $('failure').disabled=!doc.cases.some(a=>a.kind===c.kind&&!a.passed[v])
-  for(const b of $('variants').children)b.classList.toggle('active',+b.dataset.v===v)
   for(const b of $('comparison').children)b.classList.toggle('current',b.dataset.k===c.kind)
   $('loading').textContent='正在仿真…';$('loading').hidden=false
   try{
@@ -58,13 +52,13 @@ export async function courses(meta,frames,labels,select){
    })
    const data=new Float32Array(buffer)
    if(serial!==ticket)return
-   labels.course=title(c)+' · '+versions[v]
+   labels.course=title(c)
    meta.clips.course=clip;frames.course=data
    const [x,y,tilt,yaw,z,w,stop,err,end,speed,tail]=clip.metrics
    const reasons=[[x<2,'前进不足 2 m'],[tail<clip.spans.at(-1)[0],'后脚未通过'],[y>.45,'横偏过大'],[tilt>35,'倾角超限'],[yaw>30,'偏航超限'],[z<.17||end<.21,'机身过低'],[stop>.18||Math.abs(speed)>=.1,'未停稳']]
    $('caseInfo').textContent=(clip.ok?'通过':reasons.filter(r=>r[0]).map(r=>r[1]).join('、'))+' · 前进 '+x.toFixed(2)+' m · 峰值 '+tilt.toFixed(1)+'°'
    $('caseInfo').style.color=clip.ok?'var(--lime)':'#ffb177'
-   history.replaceState(null,'','./?terrain&i='+id+'&v='+v)
+   history.replaceState(null,'','./?terrain&i='+id)
    await select('course')
   }catch(e){
    if(serial===ticket)$('loading').textContent='仿真请求未完成，请重新选择'

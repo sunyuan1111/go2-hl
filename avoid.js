@@ -11,10 +11,10 @@ export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
  $('arenaLink').href='./?terrain';$('arenaLink').textContent='地形实验'
  $('original').hidden=true;$('avoidInfo').hidden=false
  $('hash').textContent='MUJOCO  /  960e9b9'
- $('tabs').innerHTML='<select id="kind" aria-label="障碍"></select><select id="seed" aria-label="样本"></select><select id="steering" aria-label="策略"><option value="1">自主绕行</option><option value="0">只停不绕</option></select><button id="go">▶ 开始</button><button id="halt" disabled>■ 停止</button>'
+ $('tabs').innerHTML='<select id="kind" aria-label="障碍"></select><select id="seed" aria-label="样本"></select><button id="go">▶ 开始</button><button id="halt" disabled>■ 停止</button>'
  document.querySelector('.player').innerHTML='<div id="fieldControls"><i>● 雷达回波投影</i><span>仅仿真，空格停止</span><span id="clock"></span><select aria-label="速度" id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>'
  document.querySelector('footer span').textContent='每次开始从起点运行一次，停止后不会自动重启'
- const kind=$('kind'),seed=$('seed'),steer=$('steering')
+ const kind=$('kind'),seed=$('seed')
  const params=new URLSearchParams(location.search)
  for(const k of kinds)kind.add(new Option(labels[k],k))
  for(let i=0;i<40;i++)seed.add(new Option('#'+(i+1),i))
@@ -32,14 +32,14 @@ export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
  const stride=4+7*groups.length
  let data,scans,clip,t=0,run=false,busy=false,last=-1
  function updateControls(){
-  for(const el of [kind,seed,steer,...$('avoidStats').children])el.disabled=busy||run
+  for(const el of [kind,seed,...$('avoidStats').children])el.disabled=busy||run
   $('go').disabled=busy||run
   $('halt').disabled=busy||!run||data?.[Math.max(0,last)*stride+2]>=4
  }
  function table(){
   $('avoidStats').replaceChildren()
   for(const k of kinds){
-   const b=document.createElement('button'),[ok,hit]=stats[k][Number(steer.value)]
+   const b=document.createElement('button'),[ok,hit]=stats[k][1]
    b.innerHTML='<span>'+labels[k]+'</span><strong>'+ok+'/40</strong><span class="'+(hit?'hit':'')+'">'+hit+'</span>'
    b.classList.toggle('current',k===kind.value)
    b.onclick=()=>{kind.value=k;load('init')}
@@ -94,7 +94,7 @@ export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
   $('loading').hidden=false;$('loading').textContent=action==='stop'?'正在计算制动…':'载入仿真…'
   const id=kinds.indexOf(kind.value)*40+Number(seed.value)
   try{
-   const {meta:m,buffer:raw}=await runWasm('avoid',{caseData:allCases[id],steer:Number(steer.value),stop},st=>{
+   const {meta:m,buffer:raw}=await runWasm('avoid',{caseData:allCases[id],steer:1,stop},st=>{
     $('loading').textContent=st==='loading_wasm'?'首次载入物理引擎…':(action==='stop'?'正在计算制动…':'载入仿真…')
    })
    clip=m
@@ -115,7 +115,7 @@ export async function avoid({scene,stage,camera,renderer,orbit,groups,meta}){
   }catch(e){$('loading').textContent='仿真请求失败，请重试';console.error(e)}
   finally{busy=false;updateControls()}
  }
- kind.onchange=seed.onchange=steer.onchange=()=>load('init')
+ kind.onchange=seed.onchange=()=>load('init')
  $('go').onclick=()=>load('start')
  $('halt').onclick=()=>load('stop')
  document.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!$('halt').disabled)$('halt').click()}}
