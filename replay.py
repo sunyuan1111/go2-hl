@@ -16,8 +16,8 @@ def simulate(model,policy,env):
 
 def pack(model,data):
     d=mj.MjData(model)
-    frames=np.empty((375,4+7*model.nbody),dtype='<f4')
-    assert len(data)==len(frames)
+    frames=np.empty((len(data),4+7*model.nbody),dtype='<f4')
+    assert len(data) in (375,550)
     for i,row in enumerate(data):
         d.qpos[:]=row[4:]
         mj.mj_forward(model,d)

@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 export OPENBLAS_NUM_THREADS=1
 mkdir -p out
 case "${1:-check}" in
- check) bash build.sh; python verify.py ;;
+ check) bash build.sh; bash build_arena.sh; python verify.py ;;
  terrain-check) bash build.sh; python terrain_check.py ;;
  terrain-search)
     bash build.sh

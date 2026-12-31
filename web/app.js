@@ -74,6 +74,11 @@ async function main(){
   mesh.position.fromArray(pos);mesh.quaternion.set(q[1],q[2],q[3],q[0])
   mesh.castShadow=true;mesh.receiveShadow=true;groups[b].add(mesh)
  }
+ if(new URLSearchParams(location.search).has('avoid')&&!complex){
+  const {avoid}=await import('./avoid.js')
+  await avoid({scene,stage,camera,renderer,orbit,groups,meta})
+  return
+ }
  const arrow=new T.ArrowHelper(new T.Vector3(0,1,0),new T.Vector3(),.53,0xff873e,.12,.07)
  scene.add(arrow)
  const resize=()=>{

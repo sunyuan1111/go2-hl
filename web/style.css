@@ -24,3 +24,18 @@ button,select{font:inherit;border:none;cursor:pointer;border-radius:7px;backgrou
 #comparison button.current,#comparison button:hover{background:#26383c;color:white}
 #comparison strong{color:var(--lime)}#comparison span:first-child,.columns span:first-child{text-align:left}
 @media(max-width:680px){header small{display:none}#variants{margin:auto}#variants button{padding:6px 8px}#tabs:has(#variants){justify-content:center}}
+#arenaLink{color:#a0eaf0;text-decoration:none;margin-left:auto}
+#arenaLink+#mode{margin-left:6px}
+#avoidStats button{display:grid;grid-template-columns:1.7fr 1fr 1fr;width:100%;text-align:right;font-size:13px;padding:5px 10px;background:none;font-variant-numeric:tabular-nums}
+#avoidStats button:hover,#avoidStats .current{background:#25373d}
+#avoidStats button span:first-child{text-align:left}
+#avoidStats strong{color:var(--lime)}
+#avoidStats .hit{color:#ff9878}
+#go,#halt{padding:8px 18px;font-size:15px;font-weight:600}
+#go{background:var(--lime);color:#142311;margin-left:auto}
+#halt{background:#fa805b;color:#2b110a}
+#go:disabled,#halt:disabled{background:#344250;color:#e4ecf6}
+#fieldControls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 15px;font-size:13px;color:#bcd0d7}
+#fieldControls #clock{margin-left:auto}
+#fieldControls i{color:#70e6ec;font-style:normal}
+@media(max-width:670px){#arenaLink,#mode{font-size:12px}header{gap:6px}.brand{font-size:14px;gap:5px}.brand strong{font-size:19px}.brand i{display:none}#go,#halt{font-size:13px;padding:7px 12px}#fieldControls{gap:8px;font-size:11px}#fieldControls #clock{margin:0}}

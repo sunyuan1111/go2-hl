@@ -4,7 +4,7 @@
 <link rel="icon" href="data:,"><title>Go2 · 步态实验室</title>
 <link rel="stylesheet" href="style.css">
 <body>
-<header><b class="brand"><i></i><strong>GO2</strong> 步态实验室</b><span>MuJoCo　/　纯代码控制</span><a href="/?terrain" id="mode">复杂地形 →</a><small>●　仿真回放</small></header>
+<header><b class="brand"><i></i><strong>GO2</strong> 步态实验室</b><span>MuJoCo　/　纯代码控制</span><a id="arenaLink" href="/?avoid">避障试走</a><a href="/?terrain" id="mode">复杂地形 →</a><small>●　仿真回放</small></header>
 <main>
 <section class="left">
 <nav id="tabs"><button id="custom">＋ 自选扰动</button></nav>
@@ -29,6 +29,16 @@
 <select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 </div>
 </section>
+<aside id="avoidInfo" hidden>
+<div class="label">GO2　 /　 SIMULATION ONLY</div>
+<h2>激光避障试走</h2>
+<p>每个场景 40 次独立仿真。通过要求按任务绕行或停稳，并且全程无碰撞。点击行切换场景。</p>
+<div class="columns"><span>场景</span><span>通过</span><span>碰撞</span></div>
+<div id="avoidStats"></div>
+<div class="rule"></div>
+<b>本次运行</b><p id="outcome">等待启动</p>
+<details><summary>感知与测试限制</summary><p>青点为模拟雷达在水平面上的投影，使用理想姿态补偿和简化地面滤波。没有接入真机。交错障碍容易误停，细电线可能漏检。停止会按当前仿真时刻重算减速过程，不能用作真机急停。</p></details>
+</aside>
 <aside id="terrainInfo" hidden>
 <div class="label">AUTORESEARCH　 /　 02</div>
 <h2>地形泛化测试</h2>
