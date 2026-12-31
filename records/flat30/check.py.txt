@@ -1,0 +1,35 @@
+from pathlib import Path
+import math, statistics, json,subprocess,random
+from concurrent.futures import ThreadPoolExecutor
+from research import stress,ok,line
+from evaluate import params
+from terrain import scene
+root=Path(__file__).resolve().parent
+for filename in ['sim.cpp','policy.hpp','terrain_policy.hpp','reflexes.hpp','selected.hpp','build.sh']:
+    text=Path(filename).read_text().replace('6.5-t','31.-t')
+    if filename=='sim.cpp':
+        text=text.replace('i<3750','i<16000').replace('3250','15500').replace('double tail=10','double tail=99')
+    (root/filename).write_text(text)
+subprocess.run(['bash','build.sh'],cwd=root,check=True)
+(root/'flat.xml').write_bytes(scene([[-10,55,0.,0.]]))
+r=random.Random(551781)
+normal=[[r.uniform(.58,1.1),0,0,3,r.randrange(7),r.uniform(-.04,.04),r.uniform(-.04,.04)] for _ in range(60)]
+push=stress(551782,60)
+for e in push:e[3]=r.uniform(2,29)
+def run(e):
+    cmd=''.join(line(params('reflex'),e).strip()+f' {v} 1 -10 55 0 0\n' for v in [0,5])
+    result=subprocess.run([str(root/'sim'),'-',str(root/'flat.xml')],input=cmd,text=True,capture_output=True,check=True)
+    rows=[list(map(float,a.split())) for a in result.stdout.splitlines()]
+    assert len(rows)==2 and all(len(a)==12 and all(map(math.isfinite,a)) for a in rows)
+    return dict(env=e,base=rows[0],terrain=rows[1])
+with ThreadPoolExecutor(10) as workers:
+    for name,es in [('normal',normal),('push',push)]:
+        data=list(workers.map(run,es))
+        (root/(name+'.json')).write_text(json.dumps(data,indent=1))
+        for ver in ['base','terrain']:
+            a=[d[ver] for d in data]
+            print(name,ver,'pass',sum(ok(o[:10]) and o[0]>=12 and o[-1]>=31.999 for o in a),'short',sum(o[-1]<31.999 for o in a),'over45cm',sum(o[1]>.45 for o in a),'unstable_end',sum(o[6]>.18 or abs(o[9])>=.1 for o in a))
+            for key,i in [('x',0),('max_lat',1),('max_tilt',2),('yaw',3)]:
+                v=sorted(o[i] for o in a)
+                print(key,'min/median/p95/max',[round(s,4) for s in [v[0],statistics.median(v),v[56],v[-1]]])
+            print('median J/m',statistics.median(o[5]/o[0] for o in a))
