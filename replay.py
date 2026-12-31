@@ -12,6 +12,9 @@ def simulate(model,policy,env):
                            capture_output=True,check=True,timeout=6)
         metrics=list(map(float,run.stdout.split()))
         data=np.loadtxt(fn)
+    return dict(policy=policy,env=env,metrics=metrics,ok=ok(metrics)),pack(model,data)
+
+def pack(model,data):
     d=mj.MjData(model)
     frames=np.empty((375,4+7*model.nbody),dtype='<f4')
     assert len(data)==len(frames)
@@ -19,4 +22,4 @@ def simulate(model,policy,env):
         d.qpos[:]=row[4:]
         mj.mj_forward(model,d)
         frames[i]=np.concatenate((row[:4],d.xpos.reshape(-1),d.xquat.reshape(-1)))
-    return dict(policy=policy,env=env,metrics=metrics,ok=ok(metrics)),frames.tobytes()
+    return frames.tobytes()

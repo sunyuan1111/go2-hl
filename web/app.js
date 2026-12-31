@@ -1,3 +1,5 @@
+import {courses,drawSurface} from './courses.js'
+const complex=new URLSearchParams(location.search).has('terrain')
 import * as T from './three.js'
 import {OrbitControls} from './OrbitControls.js'
 const $=id=>document.getElementById(id),stage=$('stage')
@@ -38,6 +40,8 @@ async function main(){
  Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.25,far:15})
  sun.shadow.normalBias=.0018;sun.shadow.bias=-.00012;sun.target.position.set(1.5,0,0);scene.add(sun,sun.target)
  const rim=new T.DirectionalLight(0xb4dbff,2.1);rim.position.set(-2,2,1);scene.add(rim)
+ const surface=new T.Group();scene.add(surface)
+ if(!complex){
  const ground=new T.Mesh(new T.PlaneGeometry(42,42),new T.MeshStandardMaterial({color:0x253340,roughness:.97}))
  ground.receiveShadow=true;scene.add(ground)
  const grid=new T.GridHelper(40,160,0x516474,0x516474)
@@ -54,6 +58,7 @@ async function main(){
    let tag=new T.Mesh(new T.PlaneGeometry(.27,.102),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),transparent:true}))
    tag.position.set(i*.25,-.72,.003);scene.add(tag)
   }
+ }
  }
  const groups=Array.from({length:meta.nbody},()=>{const g=new T.Group();scene.add(g);return g})
  let offset=0
@@ -79,7 +84,7 @@ async function main(){
  let data=null,clip,time=0,playing=true,request=0,peak=0
  const stride=4+7*meta.nbody,lines={},center=new T.Vector3()
  function home(){
-  const scale=Math.max(1,1.33/camera.aspect)
+  const scale=Math.max(1,1.33/camera.aspect)*(complex?1.23:1)
   orbit.target.copy(center)
   camera.position.set(.72,-1.42,.59).multiplyScalar(scale).add(center);orbit.update()
  }
@@ -104,6 +109,7 @@ async function main(){
   if(n!==request)return
   data=frames;clip=meta.clips[id];time=0;play(true)
   for(const b of $('tabs').children)b.classList.toggle('active',b.dataset.id===id)
+  if(clip.spans)drawSurface(surface,clip.spans)
   let [mu,fx,fy,t,delay]=clip.env,force=Math.hypot(fx,fy)
   $('name').textContent=labels[id]+'　/　'+(clip.ok?'通过':'未通过')
   $('env').textContent='摩擦系数 '+mu.toFixed(2)+'　指令延迟 '+2*delay+' ms　'+(force?force.toFixed(0)+' N':'无外力')
@@ -135,9 +141,11 @@ async function main(){
  $('reset').onclick=()=>{time=0;play(true)}
  $('seek').oninput=e=>{time=+e.target.value*.02;play(false)}
  document.onkeydown=e=>{if(e.code==='Space'&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();play(!playing)}}
- await select('walk')
+ if(complex) await courses(meta,lines,labels,select)
+ else await select('walk')
  let stamp=performance.now(),prev=-1,old=null
  renderer.setAnimationLoop(now=>{
+  if(!data)return
   if(playing)time=(time+Math.min(Math.max(0,now-stamp),120)*.001*Number($('speed').value))%7.5
   stamp=now
   let i=Math.min(374,Math.floor(time*50)),a=stride*i
@@ -149,7 +157,7 @@ async function main(){
     g.quaternion.set(data[j+1],data[j+2],data[j+3],data[j])
    })
    const base=groups[1].position
-   center.set(base.x,base.y,.21)
+   center.set(base.x,base.y,complex?base.z-.045:.21)
    if($('follow').checked){camera.position.add(center).sub(orbit.target);orbit.target.copy(center)}
    let [mu,fx,fy,t]=clip.env
    arrow.visible=!!(fx||fy)&&time>=t&&time<t+.33

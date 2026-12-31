@@ -5,6 +5,7 @@ from urllib.parse import urlsplit,parse_qs
 from ipaddress import ip_address,ip_network
 import json,threading,mimetypes,shutil,os,math
 from replay import simulate,mj
+import courses
 
 root=Path(__file__).resolve().parent/'web'
 files={'/'+str(p.relative_to(root)):p for p in root.rglob('*')
@@ -32,14 +33,14 @@ def arguments(query):
     return policy,[param('mu',.1,1.5),f*math.cos(direction),f*math.sin(direction),t,delay,0.,0.]
 
 class Handler(BaseHTTPRequestHandler):
-    def experiment(self,query):
+    def experiment(self,query,course=False):
         try:
-            policy,env=arguments(query)
+            args=courses.arguments(query) if course else arguments(query)
         except (KeyError,ValueError):
             return self.send_error(400)
         if not slots.acquire(False):return self.send_error(429)
         try:
-            meta,data=simulate(model,policy,env)
+            meta,data=(courses.simulate if course else simulate)(model,*args)
         except Exception:
             return self.send_error(500)
         finally:
@@ -54,7 +55,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if ip_address(self.client_address[0]) not in lan:return self.send_error(403)
         url=urlsplit(self.path)
-        if url.path=='/trial' and self.command=='GET':return self.experiment(url.query)
+        if url.path=='/courses':
+            data=json.dumps(courses.listing()).encode()
+            self.send_response(200)
+            self.send_header('Content-Type','application/json')
+            self.send_header('Content-Length',str(len(data)))
+            self.end_headers()
+            if self.command!='HEAD':self.wfile.write(data)
+            return
+        if url.path in ('/trial','/course') and self.command=='GET':
+            return self.experiment(url.query,url.path=='/course')
         path=files.get(url.path)
         if not path:return self.send_error(404)
         with path.open('rb') as f:

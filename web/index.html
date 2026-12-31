@@ -4,7 +4,7 @@
 <link rel="icon" href="data:,"><title>Go2 · 步态实验室</title>
 <link rel="stylesheet" href="style.css">
 <body>
-<header><b class="brand"><i></i><strong>GO2</strong> 步态实验室</b><span>MuJoCo　/　纯代码控制</span><small>●　仿真回放</small></header>
+<header><b class="brand"><i></i><strong>GO2</strong> 步态实验室</b><span>MuJoCo　/　纯代码控制</span><a href="/?terrain" id="mode">复杂地形 →</a><small>●　仿真回放</small></header>
 <main>
 <section class="left">
 <nav id="tabs"><button id="custom">＋ 自选扰动</button></nav>
@@ -29,7 +29,18 @@
 <select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
 </div>
 </section>
-<aside><div class="label">AUTORESEARCH　 /　 01</div>
+<aside id="terrainInfo" hidden>
+<div class="label">AUTORESEARCH　 /　 02</div>
+<h2>地形泛化测试</h2>
+<p>同一场景切换不同控制器，比较冻结后的表现。每类 60 次，表内为通过次数。</p>
+<div id="result"></div>
+<div class="columns"><span>地形</span><span>原版</span><span>地形版</span></div>
+<div id="comparison"></div>
+<div class="rule"></div>
+<b>当前试验</b><p id="caseInfo"></p>
+<details><summary>条件与代价</summary><p>控制器看不到地形。每次 7.5 秒，前进至少 2 米，四脚均越过路段末端并停稳。倾角 ≤ 35°，偏航 ≤ 30°，横偏 ≤ 45 厘米，机身离地 ≥ 17 厘米。地形版的平地绝对机械功中位数为 294 J/m，原版为 119 J/m。</p></details>
+</aside>
+<aside id="original"><div class="label">AUTORESEARCH　 /　 01</div>
 <h2>扰动测试</h2><p>冻结同一版控制器后，每组独立抽取 200 个场景。每次推力持续 0.1 秒。</p>
 <div id="summary"></div>
 <div class="rule"></div><b>强侧推下的通过率</b>
