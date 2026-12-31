@@ -27,7 +27,16 @@ struct Avoid {
         if(nearest<.80){stop(Status::Blocked);return;}
         if(nearest<2.25){
             if(!steering || (lo<-.82 && hi>.82)){stop(Status::Blocked);return;}
-            if(!side)side=hi < -lo ? 1:-1;
+            if(!side){
+                // Score both future corridors so a second row affects the first turn.
+                auto clearance=[&](int dir){
+                    double margin=1.;
+                    for(auto [x,y]:points)if(x>.4 && x<3.95)
+                        margin=std::min(margin,std::abs(y-dir*std::min(.92,.52*x)));
+                    return margin;
+                };
+                side=clearance(1)>clearance(-1)?1:-1;
+            }
             clearFrames=0;
         }else if(++clearFrames>=3)side=0;
         desired=.66*side;

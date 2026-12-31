@@ -33,7 +33,7 @@ vector<Hit> sense(mjModel *m,mjData *d,double yaw,mt19937 &rng,double dropout){
             double r=mj_ray(m,d,origin,v,groups,1,1,&id,nullptr)/length;
             if(r<=0)continue;
             r+=noise(rng);
-            if(ground+r*dz<.015)continue;
+            if(ground+r*dz<max(.015,.003+.052*abs(dz)))continue;
             if(id>=0 && r>0 && r<best && lost(rng)>dropout)
                 best=r;
         }
@@ -71,8 +71,8 @@ int main(int argc,char **argv){
         bool contact=false;
         double peak=0,lateral=0,halt=-1,haltX=0,haltY=0,overshoot=0;
         Command history[16];
-        ofstream log;
-        if(argc==3)log.open(argv[2]);
+        ofstream log,scans;
+        if(argc==3){log.open(argv[2]);scans.open(string(argv[2])+".scan");}
         vector<Hit> hits;
         for(int i=0;i<5500;i++){
             double t=i*.002;
@@ -80,6 +80,11 @@ int main(int argc,char **argv){
             double yaw=atan2(2*(q[0]*q[3]+q[1]*q[2]),1-2*(q[2]*q[2]+q[3]*q[3]));
             if(i%50==0 && t<blindAt){
                 hits=sense(m,d,yaw,rng,loss);
+                if(scans.is_open()){
+                    scans<<i/50;
+                    for(auto pt:hits)scans<<" "<<pt.x+d->qpos[0]<<" "<<pt.y+d->qpos[1];
+                    scans<<"\n";
+                }
                 nav.scan(t,hits,steering);
             }
             nav.update(t,stopAt);
