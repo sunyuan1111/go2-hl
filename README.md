@@ -2,7 +2,7 @@
 
 A Unitree Go2 walked on the first recorded hardware attempt using the same 15 gait parameters as in MuJoCo. The first command lasted **1 second**. The **5-second video** below shows a later walk with the same gait. The controller uses no neural networks. A language model helped develop it offline.
 
-[How the agent changed the code](docs/ITERATIONS.md) · [18 development commits](docs/HISTORY.md) · [Reproduce on CPU](docs/REPRODUCE.md) · [Sim-to-real evidence](docs/TRANSFER.md)
+[Interactive 3D MuJoCo WASM lab](https://sunyuan1111.github.io/go2-hl/) · [How the agent changed the code](docs/ITERATIONS.md) · [18 development commits](docs/HISTORY.md) · [Reproduce on CPU](docs/REPRODUCE.md) · [Sim-to-real evidence](docs/TRANSFER.md)
 
 | Zero-shot gait · 5 s demonstration | Livox Mid-360s · third avoidance trial |
 |---|---|
