@@ -13,24 +13,32 @@ using namespace std;
 // Idealized 10 Hz attitude-stabilized multi-layer range sensor at the nose.
 // Only returns are passed to the controller, never box centres or sizes.
 vector<Hit> sense(mjModel *m,mjData *d,double yaw,mt19937 &rng,double dropout){
-    const mjtByte groups[6]={0,0,0,0,1,0};
+    const mjtByte groups[6]={0,0,0,0,1,1};
     double ox=.30*cos(yaw),oy=.30*sin(yaw);
     double origin[3]={d->qpos[0]+ox,d->qpos[1]+oy,d->qpos[2]};
     vector<Hit> hits;
     normal_distribution<double> noise(0,.009);
     uniform_real_distribution<double> lost(0,1);
+    double down[3]={0,0,-1};
+    int ref;
+    double ground=mj_ray(m,d,origin,down,groups,1,1,&ref,nullptr)+.16*noise(rng);
     for(int deg=-106;deg<=106;deg+=2){
         double a=yaw+deg*M_PI/180,c=cos(a),s=sin(a);
         double best=5;
-        for(double dz:{-.20,-.12,-.08,-.04,0.,.09,.20}){
+        for(double dz:{-.43,-.28,-.20,-.17,-.15,-.14,-.13,-.12,-.11,-.10,-.09,-.08,-.04,0.,.09,.20}){
             double v[3]={c,s,dz};
             int id=-1;
-            double r=mj_ray(m,d,origin,v,groups,1,1,&id,nullptr);
+            double length=sqrt(1+dz*dz);
+            for(double &component:v)component/=length;
+            double r=mj_ray(m,d,origin,v,groups,1,1,&id,nullptr)/length;
+            if(r<=0)continue;
+            r+=noise(rng);
+            if(ground+r*dz<.015)continue;
             if(id>=0 && r>0 && r<best && lost(rng)>dropout)
                 best=r;
         }
         if(best<5){
-            best+=noise(rng);
+
             hits.push_back({ox+best*c,oy+best*s});
         }
     }

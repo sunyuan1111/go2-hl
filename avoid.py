@@ -18,6 +18,8 @@ def scenario(kind,seed=0):
     elif kind=='wall':boxes=[[x,y,.2,4,1.1]]
     elif kind=='gap':boxes=[[x,.96,.6,.50,.8],[x,-.96,.6,.50,.8]]
     elif kind=='clutter':boxes=[[x,y,.45,.40,.7],[x+.1,.93 if seed%2 else -.93,.68,.6,.8]]
+    elif kind=='slalom':
+        boxes=[[x-.25,y,.38,.43,.72],[x+1.35,(-.84 if y>0 else .84),.44,.53,.65]]
     elif kind=='cable':boxes=[[x,y,.04,1,.022]]
     elif kind not in ['clear','loss','manual']:raise ValueError(kind)
     return dict(kind=kind,seed=seed,boxes=boxes,delay=r.randrange(7),loss=r.uniform(.01,.18),
@@ -25,6 +27,7 @@ def scenario(kind,seed=0):
                 blind=r.uniform(1.4,7.5) if kind=='loss' else 12,mu=r.uniform(.60,1.1))
 def trial(case,modes,log=None):
     model=ET.fromstring(scene([[-7,16,0,0]]))
+    model.find("worldbody/geom[@name='slab0']").set("group","5")
     for x,y,a,b,h in case['boxes']:
         ET.SubElement(model.find('worldbody'),'geom',type='box',group='4',size=f'{a/2} {b/2} {h/2}',pos=f'{x} {y} {h/2}')
     commands=''
@@ -46,7 +49,7 @@ def passed(c,a):
     if c['kind']=='loss':return state==5 and halt-c['blind']<=.26
     if c['kind']=='wall':return state==4 and x+.35<c['boxes'][0][0]-.1
     return state==7 and x>=3.5 and lat<1.65
-kinds=['clear','box','pole','low','wall','gap','clutter','loss','manual','cable']
+kinds=['clear','box','pole','low','wall','gap','clutter','loss','manual','cable','slalom']
 def batch(seed,n):
     cases=[scenario(k,seed+i) for k in kinds for i in range(n)]
     with ThreadPoolExecutor(10) as pool:
