@@ -20,6 +20,7 @@ def scenario(kind,seed=0):
     elif kind=='clutter':boxes=[[x,y,.45,.40,.7],[x+.1,.93 if seed%2 else -.93,.68,.6,.8]]
     elif kind=='slalom':
         boxes=[[x-.25,y,.38,.43,.72],[x+1.35,(-.84 if y>0 else .84),.44,.53,.65]]
+    elif kind=='wire':boxes=[[x,y,.012,1.1,.008]]
     elif kind=='cable':boxes=[[x,y,.04,1,.022]]
     elif kind not in ['clear','loss','manual']:raise ValueError(kind)
     return dict(kind=kind,seed=seed,boxes=boxes,delay=r.randrange(7),loss=r.uniform(.01,.18),
@@ -48,8 +49,9 @@ def passed(c,a):
     if c['manual']<10 and c['manual']<c['blind']:return state==6
     if c['kind']=='loss':return state==5 and halt-c['blind']<=.26
     if c['kind']=='wall':return state==4 and x+.35<c['boxes'][0][0]-.1
-    return state==7 and x>=3.5 and lat<1.65
-kinds=['clear','box','pole','low','wall','gap','clutter','loss','manual','cable','slalom']
+    finish=max([3.5]+[b[0]+b[2]/2+.34 for b in c['boxes']])
+    return state==7 and x>=finish and lat<1.65
+kinds=['clear','box','pole','low','wall','gap','clutter','loss','manual','cable','slalom','wire']
 def batch(seed,n):
     cases=[scenario(k,seed+i) for k in kinds for i in range(n)]
     with ThreadPoolExecutor(10) as pool:
